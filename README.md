@@ -1,8 +1,8 @@
-# Viture Grip Tension Tracker
+# Viture Grip Tension Tracker (V1)
 
-Live **per-fingertip press / grip** readout from a camera (Viture XR glasses or desk webcam), using MediaPipe hand tracking 
+Live **per-fingertip press / grip** readout from a camera (Viture XR glasses or desk webcam), using MediaPipe hand tracking + [PressureVision++](https://github.com/pgrady3/pressurevision2).
 
-**What you get today (no custom Tekscan dataset required):**
+**What you get:**
 
 - Tracks **both Left and Right** hands
 - Per-finger bars (Thumb / Index / Middle / Ring / Pinky) for each hand
@@ -10,18 +10,6 @@ Live **per-fingertip press / grip** readout from a camera (Viture XR glasses or 
 - Optional projection into Viture via **SpaceWalker**
 
 **Limits:** This estimates **contact / grip effort from RGB**, not lab-grade Newtons and not EMG muscle activation. Absolute force gets accurate after you finetune on Orbbec + Tekscan data.
-
----
-
-## Branch
-
-All tracker code lives on:
-
-```text
-cursor/viture-tension-tracker-4b6d
-```
-
-`main` only has a stub README. Always use this branch.
 
 ---
 
@@ -33,8 +21,8 @@ Run **one line at a time** in Terminal (zsh does not treat `#` as comments by de
 
 ```bash
 cd ~
-git clone -b cursor/viture-tension-tracker-4b6d https://github.com/davidcheung0128-ai/Viture.git
-cd Viture
+git clone https://github.com/DC-ACADEMY0128/Viture-V1.git
+cd Viture-V1
 git submodule update --init --recursive
 ls viture_tension_tracker.py
 ls weights/hand_landmarker.task
@@ -43,7 +31,7 @@ ls weights/hand_landmarker.task
 ### 2. Python venv + packages
 
 ```bash
-cd ~/Viture
+cd ~/Viture-V1
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
@@ -56,7 +44,7 @@ python -m pip install -r requirements.txt
 ### 3. Download PressureVision++ weights
 
 ```bash
-cd ~/Viture
+cd ~/Viture-V1
 mkdir -p weights
 curl -L -o weights/paper_29.pth "https://www.dropbox.com/scl/fi/0r2koefy7bhr66dffc8z7/paper_29.pth?rlkey=wshcxm8iy8l1qo60oo7khdqjp&dl=1"
 ls -lh weights/paper_29.pth
@@ -79,46 +67,34 @@ curl -L -o weights/hand_landmarker.task "https://storage.googleapis.com/mediapip
 ## Already cloned? Update to latest
 
 ```bash
-cd ~/Viture
+cd ~/Viture-V1
 source .venv/bin/activate
-git fetch origin
-git checkout cursor/viture-tension-tracker-4b6d
-git pull origin cursor/viture-tension-tracker-4b6d
+git pull
 git submodule update --init --recursive
 ls viture_tension_tracker.py
-```
-
-If checkout fails with “local changes would be overwritten”:
-
-```bash
-cd ~/Viture
-cp weights/paper_29.pth /tmp/paper_29.pth
-git fetch origin
-git checkout -f cursor/viture-tension-tracker-4b6d
-git reset --hard origin/cursor/viture-tension-tracker-4b6d
-git submodule update --init --recursive
-mkdir -p weights
-cp /tmp/paper_29.pth weights/paper_29.pth
 ```
 
 ---
 
 ## Everyday launch
 
-```bash
-cd ~/Viture
-source .venv/bin/activate
-git fetch origin
-git checkout cursor/viture-tension-tracker-4b6d
-git pull origin cursor/viture-tension-tracker-4b6d
-git submodule update --init --recursive
-ls viture_tension_tracker.py
-```
-
 ### A. Pick the correct camera (skip iPhone Continuity)
 
 ```bash
-python viture_tension_tracker.py --camera-index 0 --device mps --project-glasses
+cd ~/Viture-V1
+source .venv/bin/activate
+python viture_tension_tracker.py --list-cameras
+```
+
+Open the JPEGs in `weights/camera_previews/`.
+
+- Skip **iPhone / Continuity Camera**
+- Prefer the **Viture** first-person view (or your desk webcam if testing on a laptop)
+
+Then:
+
+```bash
+python viture_tension_tracker.py --camera-index N --device mps --project-glasses
 ```
 
 Or:
@@ -180,7 +156,7 @@ Viture is two devices:
 ## Expected layout
 
 ```text
-Viture/
+Viture-V1/
 ├── viture_tension_tracker.py
 ├── requirements.txt
 ├── README.md
@@ -200,17 +176,16 @@ Viture/
 
 | Problem | Fix |
 |---------|-----|
-| `can't open file '.../viture_tension_tracker.py'` | Wrong branch. `git checkout cursor/viture-tension-tracker-4b6d && git pull` |
-| GitHub `/edit/...` clone URL fails | Use `https://github.com/davidcheung0128-ai/Viture.git` with `-b cursor/viture-tension-tracker-4b6d` |
+| `can't open file '.../viture_tension_tracker.py'` | Clone this repo (not the parent `Viture` stub) and run from the repo root |
 | `command not found: pip` / `zsh: unknown file attribute` | Use venv + `python -m pip`; run commands one line at a time |
 | Camera permission / can't open index | Enable Camera for Terminal; quit Zoom/FaceTime; replug USB |
 | Black window / forever Searching for hands | Wrong camera — `--list-cameras`, avoid iPhone Continuity |
 | Window on Mac but not in glasses | SpaceWalker → pin tracker window → press `f` |
-| All fingers stuck at 0% | Pull latest. Grip/curl should move bars (`src=pose-proxy`). Flat press needs Tekscan finetune for real Newtons |
-| Only one hand’s bars | Pull latest — LEFT and RIGHT panels are separate |
+| All fingers stuck at 0% | Grip/curl should move bars (`src=pose-proxy`). Flat press needs Tekscan finetune for real Newtons |
+| Only one hand’s bars | LEFT and RIGHT panels are separate — both hands must be in frame |
 | `No module named 'pretrainedmodels'` | `python -m pip install -r requirements.txt` |
-| `weights_only` UnpicklingError | Pull latest (`weights_only=False` is set) |
-| `mediapipe has no attribute solutions` | Pull latest (Tasks HandLandmarker) |
+| `weights_only` UnpicklingError | Ensure you have the latest `viture_tension_tracker.py` (`weights_only=False`) |
+| `mediapipe has no attribute solutions` | Use MediaPipe Tasks HandLandmarker (shipped flow) |
 | SSL error downloading hand model | Use shipped `weights/hand_landmarker.task` or `curl -L -o ...` |
 
 ---
