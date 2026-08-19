@@ -225,6 +225,22 @@ Viture/
 
 ---
 
+## V2 — 7 cameras + pressure pad → train data
+
+On branch **`V2`**, link seven cameras and a pressure pad, record synced takes, and export YOLO-pose + force labels:
+
+```bash
+git checkout V2
+python scripts/v2_collect.py --dry-run --participant p01 --auto-build   # no hardware
+python scripts/list_cameras.py                                         # map your 7 cams
+python scripts/v2_collect.py --participant p01 --backend mock          # real cams
+# after wiring Tekscan SDK:
+python scripts/calibrate_pad_markers.py
+python scripts/v2_collect.py --participant p01 --backend tekscan --auto-build
+```
+
+Start here: [`V2_README.md`](V2_README.md). Details: [`docs/MULTICAM_FORCE_DATASET.md`](docs/MULTICAM_FORCE_DATASET.md).
+
 ## Later: custom Orbbec + Tekscan training
 
-When your 7× Femto Bolt + Sync Hub Pro + Tekscan 5330 rig is ready, collect synced multi-view RGB-D + pressure ground truth and finetune `paper_29.pth` for accurate absolute per-finger force. Until then, use this live tracker for dual-hand relative grip feedback.
+When your 7× Femto Bolt + Sync Hub Pro + Tekscan 5330 rig is ready, collect synced multi-view RGB-D + pressure ground truth (scripts above) and finetune `paper_29.pth` / YOLO-pose for accurate absolute per-finger force. Until then, use this live tracker for dual-hand relative grip feedback.
