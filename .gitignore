@@ -15,3 +15,4 @@ calibration/pad_markers.json
 calibration/camera_probe.json
 *.pyc
 .pytest_cache/
+data/trackpad_force/

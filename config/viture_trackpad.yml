@@ -1,0 +1,25 @@
+# Phase 1: Viture camera + MacBook trackpad force (grams)
+# python scripts/v2_collect.py --config config/viture_trackpad.yml --require-cameras 1 --participant p01
+
+cameras:
+  - id: "0"
+    index: 0      # Viture UVC feed; run scripts/list_cameras.py if this picks the FaceTime cam
+    name: viture
+
+recording:
+  target_fps: 20
+  sync_tolerance_ms: 20
+  image_ext: jpg
+  jpeg_quality: 90
+
+pad:
+  backend: trackpad
+  rows: 1
+  cols: 1
+  width_mm: 0
+  height_mm: 0
+  counts_per_newton: 101.97   # trackpad counts are grams; 1 N = 101.97 g
+  pixel_pitch_m: 0.01         # ~1 cm^2 fingertip, only used by counts_to_kpa
+
+paths:
+  raw_root: data/trackpad_force/raw

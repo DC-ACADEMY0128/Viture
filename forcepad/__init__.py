@@ -158,4 +158,8 @@ def make_pad(backend: str, spec: PadSpec, **kwargs) -> PressurePad:
         return MockPressurePad(spec, **kwargs)
     if backend in {"tekscan", "tekscan5330", "real"}:
         return TekscanPressurePad(spec, **kwargs)
-    raise ValueError(f"Unknown pad backend: {backend!r} (use mock|tekscan)")
+    if backend == "trackpad":
+        from forcepad.trackpad import TrackpadForce
+
+        return TrackpadForce(spec)
+    raise ValueError(f"Unknown pad backend: {backend!r} (use mock|tekscan|trackpad)")
