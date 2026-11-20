@@ -3,7 +3,7 @@
 
 cameras:
   - id: "0"
-    index: 0      # Viture UVC feed; run scripts/list_cameras.py if this picks the FaceTime cam
+    index: 0      # Viture UVC feed (index 1 was the iPhone Continuity Camera on 2026-11-14)
     name: viture
 
 recording:
