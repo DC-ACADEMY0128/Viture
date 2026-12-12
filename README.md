@@ -241,6 +241,8 @@ python scripts/v2_collect.py --participant p01 --backend tekscan --auto-build
 
 Start here: [`V2_README.md`](V2_README.md). Details: [`docs/MULTICAM_FORCE_DATASET.md`](docs/MULTICAM_FORCE_DATASET.md).
 
+**Adding cameras to record new training data:** [`docs/CONNECT_CAMERAS.md`](docs/CONNECT_CAMERAS.md). It covers plugging in, finding indices, the config, recording, and turning takes into a dataset.
+
 ## Later: custom Orbbec + Tekscan training
 
 When your 7× Femto Bolt + Sync Hub Pro + Tekscan 5330 rig is ready, collect synced multi-view RGB-D + pressure ground truth (scripts above) and finetune `paper_29.pth` / YOLO-pose for accurate absolute per-finger force. Until then, use this live tracker for dual-hand relative grip feedback.
